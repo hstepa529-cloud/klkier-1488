@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Clicker</title>
+
+<style>
+* {
+-webkit-tap-highlight-color: transparent;
+-webkit-touch-callout: none;
+-webkit-user-select: none;
+user-select: none;
+}
+
+/* Анимация падающих эмоджи */
+@keyframes fall {
+    0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* Анимация для вылетающих цифр */
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -150px) scale(1.5);
+    }
+}
+
+/* Анимация пульсации для свечения */
+@keyframes glowPulse {
+    0% {
+        filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 20px currentColor);
+    }
+    50% {
+        filter: drop-shadow(0 0 10px currentColor) drop-shadow(0 0 20px currentColor) drop-shadow(0 0 40px currentColor);
+    }
+    100% {
+        filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor) drop-shadow(0 0 20px currentColor);
+    }
+}
+
+/* Анимация нажатия */
+@keyframes tapPulse {
+    0% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 10px currentColor) drop-shadow(0 0 20px currentColor) drop-shadow(0 0 40px currentColor);
+    }
+    50% {
+        transform: scale(0.95);
+        filter: drop-shadow(0 0 20px currentColor) drop-shadow(0 0 40px currentColor) drop-shadow(0 0 80px currentColor);
+    }
+    100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 10px currentColor) drop-shadow(0 0 20px currentColor) drop-shadow(0 0 40px currentColor);
+    }
+}
+
+.emoji-rain {
+    position: fixed;
+    top: -100px;
+    font-size: 24px;
+    pointer-events: none;
+    z-index: 0;
+    animation: fall linear infinite;
+}
+
+/* Базовые стили фонов */
+body {
+background: #111;
+color: white;
+text-align: center;
+font-family: Arial, sans-serif;
+margin: 0;
+padding: 20px;
+min-height: 100vh;
+box-sizing: border-box;
+transition: background-color 0.5s;
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+background-attachment: fixed;
+position: relative;
+overflow-x: hidden;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Контейнер для эмоджи */
+.rain-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+/* Фоны с разными цветами */
+body.bg-default {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+body.bg-cats {
+background: linear-gradient(135deg, #ff9900 0%, #ff5500 100%);
+}
+
+body.bg-dogs {
+background: linear-gradient(135deg, #8b4513 0%, #d2691e 100%);
+}
+
+body.bg-dolphins {
+background: linear-gradient(135deg, #00ced1 0%, #1e90ff 100%);
+}
+
+body.bg-hamster {
+background: linear-gradient(135deg, #f4a460 0%, #cd853f 100%);
+}
+
+/* Обводки для всего окружения (кроме кнопки) */
+body.border-default .modal-content,
+body.border-default button:not(#clickBtn):not(.settings-btn):not(.close-modal),
+body.border-default .stats,
+body.border-default .daily-item,
+body.border-default .skin-item,
+body.border-default .bg-item,
+body.border-default .border-item,
+body.border-default .slots-machine,
+body.border-default .slot-reel,
+body.border-default .bet-preset-btn,
+body.border-default .spin-btn,
+body.border-default .claim-btn,
+body.border-default .close-btn,
+body.border-default .refresh-btn,
+body.border-default .daily-timer,
+body.border-default .slots-bet-input input {
+    border-color: gold !important;
+}
+
+body.border-cat .modal-content,
+body.border-cat button:not(#clickBtn):not(.settings-btn):not(.close-modal),
+body.border-cat .stats,
+body.border-cat .daily-item,
+body.border-cat .skin-item,
+body.border-cat .bg-item,
+body.border-cat .border-item,
+body.border-cat .slots-machine,
+body.border-cat .slot-reel,
+body.border-cat .bet-preset-btn,
+body.border-cat .spin-btn,
+body.border-cat .claim-btn,
+body.border-cat .close-btn,
+body.border-cat .refresh-btn,
+body.border-cat .daily-timer,
+body.border-cat .slots-bet-input input {
+    border-color: #ff9900 !important;
+}
+
+body.border-dog .modal-content,
+body.border-dog button:not(#clickBtn):not(.settings-btn):not(.close-modal),
+body.border-dog .stats,
+body.border-dog .daily-item,
+body.border-dog .skin-item,
+body.border-dog .bg-item,
+body.border-dog .border-item,
+body.border-dog .slots-machine,
+body.border-dog .slot-reel,
+body.border-dog .bet-preset-btn,
+body.border-dog .spin-btn,
+body.border-dog .claim-btn,
+body.border-dog .close-btn,
+body.border-dog .refresh-btn,
+body.border-dog .daily-timer,
+body.border-dog .slots-bet-input input {
+    border-color: #8b4513 !important;
+}
+
+body.border-dolphin .modal-content,
+body.border-dolphin button:not(#clickBtn):not(.settings-btn):not(.close-modal),
+body.border-dolphin .stats,
+body.border-dolphin .daily-item,
+body.border-dolphin .skin-item,
+body.border-dolphin .bg-item,
+body.border-dolphin .border-item,
+body.border-dolphin .slots-machine,
+body.border-dolphin .slot-reel,
+body.border-dolphin .bet-preset-btn,
+body.border-dolphin .spin-btn,
+body.border-dolphin .claim-btn,
+body.border-dolphin .close-btn,
+body.border-dolphin .refresh-btn,
+body.border-dolphin .daily-timer,
+body.border-dolphin .slots-bet-input input {
+    border-color: #00ced1 !important;
+}
+
+body.border-hamster .modal-content,
+body.border-hamster button:not(#clickBtn):not(.settings-btn):not(.close-modal),
+body.border-hamster .stats,
+body.border-hamster .daily-item,
+body.border-hamster .skin-item,
+body.border-hamster .bg-item,
+body.border-hamster .border-item,
+body.border-hamster .slots-machine,
+body.border-hamster .slot-reel,
+body.border-hamster .bet-preset-btn,
+body.border-hamster .spin-btn,
+body.border-hamster .claim-btn,
+body.border-hamster .close-btn,
+body.border-hamster .refresh-btn,
+body.border-hamster .daily-timer,
+body.border-hamster .slots-bet-input input {
+    border-color: #f4a460 !important;
+}
+
+/* Стили для кнопки с эмоджи - без обводки */
+#clickBtn {
+    font-size: 80px;
+    width: 200px;
+    height: 200px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px auto;
+    transition: all 0.3s ease;
+    z-index: 1;
+    border: none !important;
+    background: transparent !important;
+    backdrop-filter: none;
+    color: white;
+    box-shadow: none;
+    line-height: 1;
+    outline: none;
+    animation: glowPulse 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px currentColor) drop-shadow(0 0 20px currentColor) drop-shadow(0 0 40px currentColor);
+}
+
+#clickBtn:active {
+    animation: tapPulse 0.2s ease-out;
+}
+
+#clickBtn.tap-animation {
+    animation: tapPulse 0.2s ease-out;
+}
+
+/* Стили для вылетающих цифр */
+.floating-number {
+    position: fixed;
+    font-size: 28px;
+    font-weight: bold;
+    pointer-events: none;
+    z-index: 1000;
+    animation: floatUp 1s ease-out forwards;
+    white-space: nowrap;
+}
+
+/* Цвета для цифр */
+.floating-number.color-default {
+    color: #ffd700;
+    text-shadow: 0 0 10px #ffaa00;
+}
+
+.floating-number.color-cat {
+    color: #ff9900;
+    text-shadow: 0 0 10px #ff5500;
+}
+
+.floating-number.color-dog {
+    color: #8b4513;
+    text-shadow: 0 0 10px #d2691e;
+}
+
+.floating-number.color-dolphin {
+    color: #00ced1;
+    text-shadow: 0 0 10px #1e90ff;
+}
+
+.floating-number.color-hamster {
+    color: #f4a460;
+    text-shadow: 0 0 10px #cd853f;
+}
+
+/* Яркие деньги - теперь поверх фона */
+.stats {
+background: rgba(0, 0, 0, 0.8);
+border-radius: 15px;
+padding: 15px;
+margin: 20px 0;
+backdrop-filter: blur(5px);
+border-width: 2px;
+border-style: solid;
+z-index: 10;
+position: relative;
+}
+
+.stats p {
+margin: 8px 0;
+font-size: 16px;
+}
+
+#money, .stats span {
+    color: #ffd700;
+    text-shadow: 0 0 8px #ffaa00;
+    font-weight: bold;
+    font-size: 1.2em;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 2px 8px;
+    border-radius: 10px;
+    display: inline-block;
+}
+
+h1 {
+    font-size: 36px;
+    margin: 10px 0;
+    text-shadow: 0 0 10px gold;
+}
+
+h1 span {
+    font-size: 48px;
+}
+
+/* Все денежные элементы теперь яркие */
+.daily-reward {
+    color: #ffd700 !important;
+    text-shadow: 0 0 5px #ffaa00;
+    font-weight: bold;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 5px 10px;
+    border-radius: 10px;
+    display: inline-block;
+}
+
+.price {
+    color: #ffd700 !important;
+    text-shadow: 0 0 5px #ffaa00;
+    font-weight: bold;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 3px 8px;
+    border-radius: 8px;
+    display: inline-block;
+}
+
+.slots-bet {
+    color: #ffd700;
+    text-shadow: 0 0 5px #ffaa00;
+    font-weight: bold;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 5px;
+    border-radius: 10px;
+}
+
+.player-score {
+    color: #ffd700 !important;
+    text-shadow: 0 0 5px #ffaa00;
+    font-weight: bold;
+}
+
+#currentBet, #shopUpgradePrice, #shopAutoPrice, #shopEnergyPrice {
+    color: #ffd700;
+    text-shadow: 0 0 5px #ffaa00;
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+button {
+font-size: 18px;
+padding: 12px;
+margin: 8px;
+border-radius: 10px;
+cursor: pointer;
+position: relative;
+overflow: hidden;
+-webkit-appearance: none;
+appearance: none;
+outline: none;
+touch-action: manipulation;
+transition: transform 0.1s;
+z-index: 10;
+border-width: 2px;
+border-style: solid;
+background: linear-gradient(45deg, #4a4a4a, #2a2a2a);
+color: white;
+}
+
+button:active {
+transform: scale(0.95);
+}
+
+h2 {
+color: gold;
+font-size: 20px;
+margin: 20px 0 10px;
+z-index: 10;
+position: relative;
+text-shadow: 0 0 5px gold;
+}
+
+/* Кнопки меню */
+.menu-buttons {
+display: flex;
+justify-content: center;
+gap: 10px;
+margin: 10px 0;
+flex-wrap: wrap;
+z-index: 10;
+position: relative;
+}
+
+.menu-btn {
+background: linear-gradient(45deg, #8a2be2, #4b0082);
+color: white;
+border-width: 2px;
+border-style: solid;
+font-size: 18px;
+padding: 12px 20px;
+width: auto;
+min-width: 150px;
+backdrop-filter: blur(5px);
+z-index: 10;
+}
+
+.menu-btn:active {
+background: linear-gradient(45deg, #9a3bf2, #5b1092) !important;
+transform: scale(0.95);
+}
+
+.menu-btn.daily {
+background: linear-gradient(45deg, #ff8c00, #ff4500);
+}
+
+.menu-btn.slots {
+background: linear-gradient(45deg, #ff1493, #8b008b);
+}
+
+/* Кнопка настроек */
+.settings-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, #4a4a4a, #2a2a2a);
+    border: 2px solid gold;
+    color: gold;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 100;
+    transition: transform 0.2s;
+}
+
+.settings-btn:active {
+    transform: scale(0.9);
+}
+
+/* Крестик для закрытия модалок */
+.close-modal {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #ff4444;
+    color: white;
+    border: none;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2002;
+    transition: transform 0.2s;
+}
+
+.close-modal:active {
+    transform: scale(0.9);
+    background: #cc0000;
+}
+
+/* Модальное окно */
+.modal {
+display: none;
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0, 0, 0, 0.95);
+z-index: 2000;
+overflow-y: auto;
+padding: 20px;
+box-sizing: border-box;
+}
+
+.modal-content {
+background: rgba(26, 26, 26, 0.95);
+border-radius: 20px;
+padding: 20px;
+max-width: 400px;
+margin: 20px auto;
+border-width: 2px;
+border-style: solid;
+backdrop-filter: blur(10px);
+z-index: 2001;
+position: relative;
+}
+
+.modal h2 {
+color: gold;
+margin-top: 0;
+}
+
+.modal h3 {
+color: #ffd700;
+margin: 15px 0;
+}
+
+/* Сетки для магазина */
+.skin-grid, .bg-grid, .border-grid, .color-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+gap: 10px;
+margin: 15px 0;
+}
+
+/* Стили для ползунка */
+.range-item {
+    background: rgba(42, 42, 42, 0.9);
+    border-radius: 10px;
+    padding: 15px;
+    border: 1px solid gold;
+    margin: 10px 0;
+}
+
+.range-item label {
+    display: block;
+    color: gold;
+    font-size: 16px;
+    margin-bottom: 10px;
+    text-align: left;
+}
+
+.range-control {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.range-control input[type="range"] {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: #444;
+    -webkit-appearance: none;
+    outline: none;
+}
+
+.range-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: gold;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 0 10px gold;
+}
+
+.range-control input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: gold;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 0 10px gold;
+}
+
+.range-value {
+    min-width: 60px;
+    text-align: right;
+    color: gold;
+    font-size: 18px;
+    font-weight: bold;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+/* Стили для выбора языка */
+.language-grid {
+    display: flex;
+    gap: 15px;
+    margin: 15px 0;
+    justify-content: center;
+}
+
+.language-item {
+    background: rgba(42, 42, 42, 0.9);
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid gold;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    backdrop-filter: blur(5px);
+    text-align: center;
+    flex: 1;
+    max-width: 150px;
+}
+
+.language-item:hover {
+    transform: scale(1.05);
+    background: rgba(58, 58, 58, 0.9);
+}
+
+.language-item.selected {
+    border: 3px solid gold;
+    background: rgba(74, 74, 74, 0.9);
+    box-shadow: 0 0 20px gold;
+}
+
+.language-flag {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+.language-name {
+    font-size: 18px;
+    color: gold;
+    font-weight: bold;
+}
+
+/* Стили для выбора цвета */
+.color-item {
+background: rgba(42, 42, 42, 0.9);
+border-radius: 10px;
+padding: 15px;
+border: 1px solid gold;
+cursor: pointer;
+transition: all 0.3s;
+position: relative;
+backdrop-filter: blur(5px);
+text-align: center;
+}
+
+.color-item:hover {
+transform: scale(1.05);
+background: rgba(58, 58, 58, 0.9);
+}
+
+.color-item.selected {
+border: 3px solid gold;
+background: rgba(74, 74, 74, 0.9);
+box-shadow: 0 0 20px currentColor;
+}
+
+.color-preview {
+width: 60px;
+height: 60px;
+margin: 0 auto 10px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 24px;
+}
+
+.color-preview.default {
+background: #ffd700;
+color: black;
+}
+
+.color-preview.cat {
+background: #ff9900;
+color: black;
+}
+
+.color-preview.dog {
+background: #8b4513;
+color: white;
+}
+
+.color-preview.dolphin {
+background: #00ced1;
+color: black;
+}
+
+.color-preview.hamster {
+background: #f4a460;
+color: black;
+}
+
+/* Стили для заданий */
+.daily-grid {
+display: flex;
+flex-direction: column;
+gap: 15px;
+margin: 20px 0;
+}
+
+.daily-item {
+background: rgba(42, 42, 42, 0.9);
+border-radius: 10px;
+padding: 15px;
+border-width: 1px;
+border-style: solid;
+position: relative;
+backdrop-filter: blur(5px);
+}
+
+.daily-item.completed {
+opacity: 0.7;
+border-color: #4caf50 !important;
+background: rgba(26, 58, 26, 0.9);
+}
+
+.daily-item.completed::after {
+content: "✓ ВЫПОЛНЕНО";
+position: absolute;
+top: 5px;
+right: 5px;
+background: #4caf50;
+color: white;
+font-size: 10px;
+padding: 2px 5px;
+border-radius: 5px;
+font-weight: bold;
+}
+
+.daily-title {
+font-size: 18px;
+font-weight: bold;
+color: gold;
+margin-bottom: 5px;
+}
+
+.daily-desc {
+font-size: 14px;
+color: #ccc;
+margin-bottom: 10px;
+}
+
+.daily-progress {
+height: 20px;
+background: #333;
+border-radius: 10px;
+overflow: hidden;
+margin: 10px 0;
+}
+
+.daily-progress-fill {
+height: 100%;
+background: linear-gradient(45deg, #4caf50, #8bc34a);
+width: 0%;
+transition: width 0.3s;
+}
+
+.daily-timer {
+background: #333;
+border-radius: 10px;
+padding: 10px;
+margin: 15px 0;
+font-size: 18px;
+border-width: 2px;
+border-style: solid;
+}
+
+/* Стили для слотов */
+.slots-machine {
+background: rgba(0, 0, 0, 0.8);
+border-radius: 20px;
+padding: 20px;
+margin: 20px 0;
+border-width: 2px;
+border-style: solid;
+}
+
+.slots-display {
+display: flex;
+justify-content: center;
+gap: 20px;
+margin: 30px 0;
+}
+
+.slot-reel {
+width: 80px;
+height: 80px;
+background: linear-gradient(45deg, #ffd700, #ffa500);
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 40px;
+color: white;
+text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+animation: none;
+border-width: 2px;
+border-style: solid;
+}
+
+.slot-reel.spinning {
+animation: spin 0.2s linear infinite;
+}
+
+@keyframes spin {
+0% { transform: scale(1); }
+50% { transform: scale(1.1); }
+100% { transform: scale(1); }
+}
+
+.slots-bet-control {
+margin: 20px 0;
+}
+
+.slots-bet-input {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 10px;
+margin: 15px 0;
+}
+
+.slots-bet-input input {
+width: 150px;
+padding: 10px;
+border-radius: 10px;
+border-width: 2px;
+border-style: solid;
+background: #333;
+color: white;
+font-size: 18px;
+text-align: center;
+}
+
+.slots-bet-input button {
+background: linear-gradient(45deg, #4a4a4a, #2a2a2a);
+color: white;
+border-width: 1px;
+border-style: solid;
+font-size: 20px;
+width: 40px;
+height: 40px;
+padding: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.slots-bet-presets {
+display: flex;
+justify-content: center;
+gap: 10px;
+flex-wrap: wrap;
+}
+
+.bet-preset-btn {
+background: linear-gradient(45deg, #4a4a4a, #2a2a2a);
+color: white;
+border-width: 1px;
+border-style: solid;
+font-size: 14px;
+padding: 8px 15px;
+}
+
+.slots-bet {
+font-size: 18px;
+margin: 15px 0;
+}
+
+.slots-result {
+font-size: 20px;
+font-weight: bold;
+margin: 15px 0;
+min-height: 30px;
+padding: 10px;
+border-radius: 10px;
+}
+
+.slots-win {
+background: rgba(76, 175, 80, 0.2);
+color: #4caf50;
+}
+
+.slots-lose {
+background: rgba(255, 68, 68, 0.2);
+color: #ff4444;
+}
+
+.slots-meme {
+font-size: 16px;
+margin-top: 5px;
+font-style: italic;
+}
+
+.spin-btn {
+background: linear-gradient(45deg, #ff1493, #8b008b);
+color: white;
+border-width: 2px;
+border-style: solid;
+font-size: 24px;
+padding: 15px 30px;
+margin: 20px auto;
+}
+
+.spin-btn:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+}
+
+.claim-btn {
+background: #4caf50;
+color: white;
+border: none;
+padding: 8px 15px;
+border-radius: 5px;
+font-size: 14px;
+cursor: pointer;
+}
+
+.claim-btn:active {
+background: #45a049 !important;
+transform: scale(0.95);
+}
+
+.claim-btn:disabled {
+background: #666;
+cursor: not-allowed;
+}
+
+.skin-item, .bg-item, .border-item {
+background: rgba(42, 42, 42, 0.9);
+border-radius: 10px;
+padding: 15px;
+border-width: 1px;
+border-style: solid;
+cursor: pointer;
+transition: all 0.3s;
+position: relative;
+backdrop-filter: blur(5px);
+}
+
+.skin-item:hover, .bg-item:hover, .border-item:hover {
+transform: scale(1.05);
+background: rgba(58, 58, 58, 0.9);
+}
+
+.skin-item.selected, .bg-item.selected, .border-item.selected {
+border-width: 3px !important;
+border-style: solid !important;
+background: rgba(74, 74, 74, 0.9);
+box-shadow: 0 0 20px currentColor;
+}
+
+.skin-item.owned::after, .bg-item.owned::after, .border-item.owned::after {
+content: "✓ КУПЛЕНО";
+position: absolute;
+top: 5px;
+right: 5px;
+background: gold;
+color: black;
+font-size: 10px;
+padding: 2px 5px;
+border-radius: 5px;
+font-weight: bold;
+}
+
+.skin-preview, .bg-preview, .border-preview {
+width: 60px;
+height: 60px;
+margin: 0 auto 10px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 40px;
+}
+
+/* Превью фонов */
+.bg-preview.bg-default {
+background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.bg-preview.bg-cats {
+background: linear-gradient(135deg, #ff9900, #ff5500);
+}
+
+.bg-preview.bg-dogs {
+background: linear-gradient(135deg, #8b4513, #d2691e);
+}
+
+.bg-preview.bg-dolphins {
+background: linear-gradient(135deg, #00ced1, #1e90ff);
+}
+
+.bg-preview.bg-hamster {
+background: linear-gradient(135deg, #f4a460, #cd853f);
+}
+
+/* Превью обводок */
+.border-preview.border-default {
+background: gold;
+border: 4px solid gold;
+}
+
+.border-preview.border-cat {
+background: #ff9900;
+border: 4px solid #ff9900;
+}
+
+.border-preview.border-dog {
+background: #8b4513;
+border: 4px solid #8b4513;
+}
+
+.border-preview.border-dolphin {
+background: #00ced1;
+border: 4px solid #00ced1;
+}
+
+.border-preview.border-hamster {
+background: #f4a460;
+border: 4px solid #f4a460;
+}
+
+/* Превью скинов */
+.skin-preview {
+width: 60px;
+height: 60px;
+margin: 0 auto 10px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 40px;
+background: rgba(255, 255, 255, 0.2);
+backdrop-filter: blur(5px);
+}
+
+.close-btn {
+background: #ff4444;
+color: white;
+border: none;
+padding: 10px 20px;
+border-radius: 10px;
+font-size: 16px;
+margin-top: 15px;
+}
+
+.close-btn:active {
+background: #cc0000 !important;
+transform: scale(0.95);
+}
+
+.price {
+font-weight: bold;
+}
+
+.upgrade-buttons {
+display: flex;
+flex-direction: column;
+gap: 10px;
+max-width: 300px;
+margin: 0 auto;
+}
+
+.upgrade-buttons button {
+background: linear-gradient(45deg, #4a4a4a, #2a2a2a);
+color: white;
+border-width: 1px;
+border-style: solid;
+transition: all 0.3s;
+}
+
+.upgrade-buttons button:active {
+background: linear-gradient(45deg, #6a6a6a, #4a4a4a) !important;
+transform: scale(0.95);
+border-color: #ffd700;
+}
+
+#clickBtn:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+}
+
+/* Дополнительные стили для мобильных устройств */
+@media (max-width: 768px) {
+body {
+padding: 10px;
+}
+
+#clickBtn {
+width: 160px;
+height: 160px;
+font-size: 70px;
+filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor) drop-shadow(0 0 32px currentColor);
+}
+
+button {
+font-size: 16px;
+padding: 10px;
+}
+
+h1 {
+font-size: 28px;
+}
+
+h1 span {
+    font-size: 36px;
+}
+
+.stats p {
+font-size: 14px;
+}
+
+.modal-content {
+margin: 10px;
+padding: 15px;
+}
+
+.menu-buttons {
+flex-direction: column;
+align-items: center;
+}
+
+.menu-btn {
+width: 200px;
+}
+
+.slot-reel {
+width: 60px;
+height: 60px;
+font-size: 30px;
+}
+
+.slots-bet-input input {
+width: 120px;
+font-size: 16px;
+}
+
+.settings-btn {
+    top: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+}
+
+.language-grid {
+    flex-direction: column;
+    align-items: center;
+}
+
+.language-item {
+    width: 100%;
+    max-width: none;
+}
+}
+</style>
+</head>
+
+<body class="bg-default border-default">
+
+<!-- Контейнер для падающих эмоджи -->
+<div class="rain-container" id="rainContainer"></div>
+
+<!-- Кнопка настроек -->
+<button class="settings-btn" id="settingsBtn">⚙️</button>
+
+<h1>💰 <span id="money">0</span></h1>
+
+<div class="stats">
+<p id="energyText">⚡️ Энергия: <span id="energy">100</span>/<span id="maxEnergy">100</span></p>
+<p id="clicksText">👆 Клики: <span id="clicks">0</span></p>
+<p id="levelText">📈 Уровень: <span id="level">1</span></p>
+<p id="xpText">✨ XP: <span id="xp">0</span>/<span id="xpNeed">100</span></p>
+</div>
+
+<button id="clickBtn" class="skin-circle">⚪</button>
+
+<div class="menu-buttons">
+<button class="menu-btn" id="shopBtn">🛒 МАГАЗИН</button>
+<button class="menu-btn daily" id="dailyBtn">📅 ЗАДАНИЯ</button>
+<button class="menu-btn slots" id="slotsBtn">🎰 СЛОТЫ</button>
+</div>
+
+<!-- Модальное окно магазина -->
+<div id="shopModal" class="modal">
+<div class="modal-content">
+<button class="close-modal" id="closeShopBtn">✕</button>
+<h2 id="shopTitle">🛒 МАГАЗИН 🛒</h2>
+    
+    <h3 id="upgradesTitle">💰 Улучшения</h3>
+    <div class="upgrade-buttons">
+        <button id="shopUpgradeBtn"><span id="upgradeText">+1 к клику</span> (💰 <span id="shopUpgradePrice">10</span>)</button>
+        <button id="shopAutoBtn"><span id="autoText">+1 в сек</span> (💰 <span id="shopAutoPrice">50</span>)</button>
+        <button id="shopEnergyBtn"><span id="energyUpgradeText">+10 макс энергия</span> (👆 <span id="shopEnergyPrice">1000</span>)</button>
+    </div>
+    
+    <h3 id="skinsTitle">🎨 Эмоджи-скины (👆 100 кликов)</h3>
+    <div class="skin-grid">
+        <div class="skin-item" id="skinCircle" data-skin="circle">
+            <div class="skin-preview">⚪</div>
+            <div id="skinDefaultText">⚪ Обычный</div>
+            <div class="price" id="freeText">Бесплатно</div>
+        </div>
+        
+        <div class="skin-item" id="skinHeart" data-skin="heart">
+            <div class="skin-preview">❤️</div>
+            <div>❤️ Сердце</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="skin-item" id="skinCat" data-skin="cat">
+            <div class="skin-preview">🐱</div>
+            <div>🐱 Котик</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="skin-item" id="skinMoai" data-skin="moai">
+            <div class="skin-preview">🗿</div>
+            <div>🗿 Моаи</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="skin-item" id="skinDog" data-skin="dog">
+            <div class="skin-preview">🐶</div>
+            <div>🐶 Собачка</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="skin-item" id="skinDolphin" data-skin="dolphin">
+            <div class="skin-preview">🐬</div>
+            <div>🐬 Дельфин</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="skin-item" id="skinHamster" data-skin="hamster">
+            <div class="skin-preview">🐹</div>
+            <div>🐹 Хомяк</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="skin-item" id="skinGhost" data-skin="ghost">
+            <div class="skin-preview">👻</div>
+            <div>👻 Призрак</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="skin-item" id="skinBear" data-skin="bear">
+            <div class="skin-preview">🐻</div>
+            <div>🐻 Медведь</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="skin-item" id="skinSeal" data-skin="seal">
+            <div class="skin-preview">🦭</div>
+            <div>🦭 Тюлень</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="skin-item" id="skinEarth" data-skin="earth">
+            <div class="skin-preview">🌏</div>
+            <div>🌏 Земля</div>
+            <div class="price">👆 100</div>
+        </div>
+    </div>
+    
+    <h3 id="bordersTitle">🎨 Обводки (👆 100 кликов)</h3>
+    <div class="border-grid">
+        <div class="border-item" id="borderDefault" data-border="default">
+            <div class="border-preview border-default"></div>
+            <div id="goldBorderText">✨ Золотая</div>
+            <div class="price" id="freeText2">Бесплатно</div>
+        </div>
+        
+        <div class="border-item" id="borderCat" data-border="cat">
+            <div class="border-preview border-cat"></div>
+            <div>🐱 Оранжевая</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="border-item" id="borderDog" data-border="dog">
+            <div class="border-preview border-dog"></div>
+            <div>🐶 Коричневая</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="border-item" id="borderDolphin" data-border="dolphin">
+            <div class="border-preview border-dolphin"></div>
+            <div>🐬 Голубая</div>
+            <div class="price">👆 100</div>
+        </div>
+        
+        <div class="border-item" id="borderHamster" data-border="hamster">
+            <div class="border-preview border-hamster"></div>
+            <div>🐹 Бежевая</div>
+            <div class="price">👆 100</div>
+        </div>
+    </div>
+    
+    <h3 id="backgroundsTitle">🖼️ Фоны с эмоджи (💰 10000)</h3>
+    <div class="bg-grid">
+        <div class="bg-item" id="bgDefault" data-bg="default">
+            <div class="bg-preview bg-default"></div>
+            <div id="defaultBgText">🌈 Обычный</div>
+            <div class="price" id="freeText3">Бесплатно</div>
+        </div>
+        
+        <div class="bg-item" id="bgCats" data-bg="cats">
+            <div class="bg-preview bg-cats"></div>
+            <div>🐱 Рыжий босс</div>
+            <div class="price">💰 10000</div>
+        </div>
+        
+        <div class="bg-item" id="bgDogs" data-bg="dogs">
+            <div class="bg-preview bg-dogs"></div>
+            <div>🐶 Собачки</div>
+            <div class="price">💰 10000</div>
+        </div>
+        
+        <div class="bg-item" id="bgDolphins" data-bg="dolphins">
+            <div class="bg-preview bg-dolphins"></div>
+            <div>🐬 Дельфины</div>
+            <div class="price">💰 10000</div>
+        </div>
+        
+        <div class="bg-item" id="bgHamster" data-bg="hamster">
+            <div class="bg-preview bg-hamster"></div>
+            <div>🐹 Хомяки</div>
+            <div class="price">💰 10000</div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Модальное окно настроек -->
+<div id="settingsModal" class="modal">
+<div class="modal-content">
+<button class="close-modal" id="closeSettingsBtn">✕</button>
+<h2 id="settingsTitle">⚙️ НАСТРОЙКИ ⚙️</h2>
+    
+    <h3 id="languageTitle">🌐 Язык / Language</h3>
+    <div class="language-grid">
+        <div class="language-item" id="langRussian" data-lang="ru">
+            <div class="language-flag">🇷🇺</div>
+            <div class="language-name">Русский</div>
+        </div>
+        
+        <div class="language-item" id="langEnglish" data-lang="en">
+            <div class="language-flag">🇬🇧</div>
+            <div class="language-name">English</div>
+        </div>
+    </div>
+    
+    <h3 id="numberColorTitle">🎨 Цвет вылетающих цифр</h3>
+    <div class="color-grid">
+        <div class="color-item" id="colorDefault" data-color="default">
+            <div class="color-preview default">💰</div>
+            <div id="goldColorText">✨ Золотой</div>
+        </div>
+        
+        <div class="color-item" id="colorCat" data-color="cat">
+            <div class="color-preview cat">🐱</div>
+            <div>🐱 Оранжевый</div>
+        </div>
+        
+        <div class="color-item" id="colorDog" data-color="dog">
+            <div class="color-preview dog">🐶</div>
+            <div>🐶 Коричневый</div>
+        </div>
+        
+        <div class="color-item" id="colorDolphin" data-color="dolphin">
+            <div class="color-preview dolphin">🐬</div>
+            <div>🐬 Голубой</div>
+        </div>
+        
+        <div class="color-item" id="colorHamster" data-color="hamster">
+            <div class="color-preview hamster">🐹</div>
+            <div>🐹 Бежевый</div>
+        </div>
+    </div>
+
+    <h3 id="buttonSizeTitle">🔘 Размер кнопки</h3>
+    <div class="range-item">
+        <label id="buttonSizeLabel">Размер кнопки (пиксели):</label>
+        <div class="range-control">
+            <input type="range" id="buttonSizeRange" min="40" max="300" value="200" step="5">
+            <span class="range-value" id="buttonSizeValue">200px</span>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Модальное окно заданий -->
+<div id="dailyModal" class="modal">
+<div class="modal-content">
+<button class="close-modal" id="closeDailyBtn">✕</button>
+<h2 id="dailyTitle">📅 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</h2>
+    
+    <div class="daily-timer" id="dailyTimer">
+        <span id="nextUpdateText">Следующее обновление:</span> 24:00:00
+    </div>
+    
+    <div class="daily-grid" id="dailyTasks">
+        <!-- Задания будут добавляться динамически через JavaScript -->
+    </div>
+</div>
+</div>
+
+<!-- Модальное окно слотов -->
+<div id="slotsModal" class="modal">
+<div class="modal-content">
+<button class="close-modal" id="closeSlotsBtn">✕</button>
+<h2 id="slotsTitle">🎰 ИГРОВЫЕ СЛОТЫ 🎰</h2>
+    
+    <div class="slots-machine">
+        <div class="slots-display">
+            <div class="slot-reel" id="reel1">🍒</div>
+            <div class="slot-reel" id="reel2">🍒</div>
+            <div class="slot-reel" id="reel3">🍒</div>
+        </div>
+        
+        <div class="slots-bet-control">
+            <h3 id="yourBetTitle">💰 ВАША СТАВКА</h3>
+            
+            <div class="slots-bet-input">
+                <button id="decreaseBet">-</button>
+                <input type="number" id="betAmount" value="2000" min="2000" max="1000000" step="1000">
+                <button id="increaseBet">+</button>
+            </div>
+            
+            <div class="slots-bet-presets">
+                <button class="bet-preset-btn" data-bet="2000">2k</button>
+                <button class="bet-preset-btn" data-bet="5000">5k</button>
+                <button class="bet-preset-btn" data-bet="10000">10k</button>
+                <button class="bet-preset-btn" data-bet="50000">50k</button>
+                <button class="bet-preset-btn" data-bet="100000">100k</button>
+            </div>
+        </div>
+        
+        <div class="slots-bet">
+            <span id="currentBetText">Текущая ставка:</span> <span id="currentBet">2000</span> 💰
+        </div>
+        
+        <div class="slots-result" id="slotsResult">
+            
+        </div>
+        
+        <button class="spin-btn" id="spinBtn"><span id="spinText">КРУТИТЬ</span></button>
+    </div>
+</div>
+</div>
+
+<script>
+// Получаем данные пользователя из Telegram
+let tg = window.Telegram?.WebApp;
+let user = tg?.initDataUnsafe?.user || { id: 'guest_' + Math.random(), username: 'Guest', first_name: 'Guest' };
+
+// загрузка сохранения
+let money = Number(localStorage.getItem("money")) || 0;
+let energy = Number(localStorage.getItem("energy")) || 100;
+let maxEnergy = Number(localStorage.getItem("maxEnergy")) || 100;
+let clickPower = Number(localStorage.getItem("clickPower")) || 1;
+let auto = Number(localStorage.getItem("auto")) || 0;
+let clicks = Number(localStorage.getItem("clicks")) || 0;
+let level = Number(localStorage.getItem("level")) || 1;
+let xp = Number(localStorage.getItem("xp")) || 0;
+
+// цены улучшений
+let upgradePrice = Number(localStorage.getItem("upgradePrice")) || 10;
+let autoPrice = Number(localStorage.getItem("autoPrice")) || 50;
+let energyPrice = Number(localStorage.getItem("energyPrice")) || 1000;
+
+// эмоджи-скины
+let currentSkin = localStorage.getItem("currentSkin") || "circle";
+let ownedSkins = JSON.parse(localStorage.getItem("ownedSkins")) || ["circle"];
+
+// обводки
+let currentBorder = localStorage.getItem("currentBorder") || "default";
+let ownedBorders = JSON.parse(localStorage.getItem("ownedBorders")) || ["default"];
+
+// фоны
+let currentBg = localStorage.getItem("currentBg") || "default";
+let currentNumberColor = localStorage.getItem("currentNumberColor") || "default";
+let ownedBgs = JSON.parse(localStorage.getItem("ownedBgs")) || ["default"];
+
+// размер кнопки
+let buttonSize = Number(localStorage.getItem("buttonSize")) || 200;
+
+// язык
+let currentLanguage = localStorage.getItem("language") || "ru";
+
+// задания
+let dailyTasks = JSON.parse(localStorage.getItem("dailyTasks")) || [];
+let lastDailyUpdate = Number(localStorage.getItem("lastDailyUpdate")) || 0;
+
+// символы для слотов
+const SLOT_SYMBOLS = ['🍒', '🍊', '🍋', '🍇', '💎', '7️⃣'];
+const MIN_BET = 2000;
+const MAX_BET = 1000000;
+const WIN_MULTIPLIER = 5;
+
+// Мемы Местроя на разных языках
+const WIN_MEMES = {
+    ru: [
+        "🎉 МАЛЕНЬКИЙ МОЛОДЕЦ! 🎉",
+        "🎉 ТЫ СЕГОДНЯ ХОРОШО ПОСТАРАЛСЯ! 🎉",
+        "🎉 ТАЛАНТ, ТАЛАНТ! 🎉"
+    ],
+    en: [
+        "🎉 LITTLE FELLOW! 🎉",
+        "🎉 YOU DID GREAT TODAY! 🎉",
+        "🎉 TALENT, TALENT! 🎉"
+    ]
+};
+
+const LOSE_MEMES = {
+    ru: [
+        "😢 ПАРНИ, ДЛЯ НЕГО ЭТО ДЕНЬГИ... 😢",
+        "😢 ЭТО ЖЕ ПРОСТО ЦИФРЫ! 😢",
+        "😢 НУ ТАКОЕ, ДАВАЙ ПО НОВОЙ! 😢"
+    ],
+    en: [
+        "😢 GUYS, IT'S JUST MONEY... 😢",
+        "😢 THESE ARE JUST NUMBERS! 😢",
+        "😢 WELL, LET'S TRY AGAIN! 😢"
+    ]
+};
+
+// Тексты на разных языках
+const texts = {
+    ru: {
+        // Основной интерфейс
+        energy: "⚡️ Энергия:",
+        clicks: "👆 Клики:",
+        level: "📈 Уровень:",
+        xp: "✨ XP:",
+        
+        // Кнопки меню
+        shop: "🛒 МАГАЗИН",
+        daily: "📅 ЗАДАНИЯ",
+        slots: "🎰 СЛОТЫ",
+        
+        // Магазин
+        shopTitle: "🛒 МАГАЗИН 🛒",
+        upgradesTitle: "💰 Улучшения",
+        upgradeText: "+1 к клику",
+        autoText: "+1 в сек",
+        energyUpgradeText: "+10 макс энергия",
+        skinsTitle: "🎨 Эмоджи-скины (👆 100 кликов)",
+        skinDefault: "⚪ Обычный",
+        free: "Бесплатно",
+        bordersTitle: "🎨 Обводки (👆 100 кликов)",
+        goldBorder: "✨ Золотая",
+        backgroundsTitle: "🖼️ Фоны с эмоджи (💰 10000)",
+        defaultBg: "🌈 Обычный",
+        
+        // Настройки
+        settingsTitle: "⚙️ НАСТРОЙКИ ⚙️",
+        languageTitle: "🌐 Язык / Language",
+        numberColorTitle: "🎨 Цвет вылетающих цифр",
+        goldColor: "✨ Золотой",
+        buttonSizeTitle: "🔘 Размер кнопки",
+        buttonSizeLabel: "Размер кнопки (пиксели):",
+        
+        // Задания
+        dailyTitle: "📅 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ",
+        nextUpdate: "Следующее обновление:",
+        
+        // Слоты
+        slotsTitle: "🎰 ИГРОВЫЕ СЛОТЫ 🎰",
+        yourBet: "💰 ВАША СТАВКА",
+        currentBet: "Текущая ставка:",
+        spin: "КРУТИТЬ",
+        
+        // Разное
+        bought: "✓ КУПЛЕНО",
+        completed: "✓ ВЫПОЛНЕНО",
+        claim: "ПОЛУЧИТЬ",
+        claimed: "✓ Награда получена",
+        notEnoughMoney: "Недостаточно средств!",
+        win: "🎉 ВЫИГРЫШ! +",
+        lose: "Повезёт в следующий раз!",
+        spinning: "Крутим..."
+    },
+    en: {
+        // Main interface
+        energy: "⚡️ Energy:",
+        clicks: "👆 Clicks:",
+        level: "📈 Level:",
+        xp: "✨ XP:",
+        
+        // Menu buttons
+        shop: "🛒 SHOP",
+        daily: "📅 DAILY",
+        slots: "🎰 SLOTS",
+        
+        // Shop
+        shopTitle: "🛒 SHOP 🛒",
+        upgradesTitle: "💰 Upgrades",
+        upgradeText: "+1 per click",
+        autoText: "+1 per sec",
+        energyUpgradeText: "+10 max energy",
+        skinsTitle: "🎨 Emoji skins (👆 100 clicks)",
+        skinDefault: "⚪ Default",
+        free: "Free",
+        bordersTitle: "🎨 Borders (👆 100 clicks)",
+        goldBorder: "✨ Gold",
+        backgroundsTitle: "🖼️ Emoji backgrounds (💰 10000)",
+        defaultBg: "🌈 Default",
+        
+        // Settings
+        settingsTitle: "⚙️ SETTINGS ⚙️",
+        languageTitle: "🌐 Language",
+        numberColorTitle: "🎨 Floating numbers color",
+        goldColor: "✨ Gold",
+        buttonSizeTitle: "🔘 Button size",
+        buttonSizeLabel: "Button size (pixels):",
+        
+        // Daily
+        dailyTitle: "📅 DAILY TASKS",
+        nextUpdate: "Next update:",
+        
+        // Slots
+        slotsTitle: "🎰 SLOTS 🎰",
+        yourBet: "💰 YOUR BET",
+        currentBet: "Current bet:",
+        spin: "SPIN",
+        
+        // Misc
+        bought: "✓ BOUGHT",
+        completed: "✓ COMPLETED",
+        claim: "CLAIM",
+        claimed: "✓ Reward claimed",
+        notEnoughMoney: "Not enough money!",
+        win: "🎉 WIN! +",
+        lose: "Better luck next time!",
+        spinning: "Spinning..."
+    }
+};
+
+// сколько нужно XP
+function getXpNeed() {
+return level * 100;
+}
+
+// элементы
+const moneyEl = document.getElementById("money");
+const energyEl = document.getElementById("energy");
+const maxEnergyEl = document.getElementById("maxEnergy");
+const clicksEl = document.getElementById("clicks");
+const levelEl = document.getElementById("level");
+const xpEl = document.getElementById("xp");
+const xpNeedEl = document.getElementById("xpNeed");
+const clickBtn = document.getElementById("clickBtn");
+
+// элементы цен
+const shopUpgradePriceEl = document.getElementById("shopUpgradePrice");
+const shopAutoPriceEl = document.getElementById("shopAutoPrice");
+const shopEnergyPriceEl = document.getElementById("shopEnergyPrice");
+
+// модальные окна
+const shopModal = document.getElementById("shopModal");
+const dailyModal = document.getElementById("dailyModal");
+const slotsModal = document.getElementById("slotsModal");
+const settingsModal = document.getElementById("settingsModal");
+const shopBtn = document.getElementById("shopBtn");
+const dailyBtn = document.getElementById("dailyBtn");
+const slotsBtn = document.getElementById("slotsBtn");
+const settingsBtn = document.getElementById("settingsBtn");
+const closeShopBtn = document.getElementById("closeShopBtn");
+const closeDailyBtn = document.getElementById("closeDailyBtn");
+const closeSlotsBtn = document.getElementById("closeSlotsBtn");
+const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+
+// элементы слотов
+const reel1 = document.getElementById("reel1");
+const reel2 = document.getElementById("reel2");
+const reel3 = document.getElementById("reel3");
+const spinBtn = document.getElementById("spinBtn");
+const slotsResult = document.getElementById("slotsResult");
+const betAmount = document.getElementById("betAmount");
+const currentBetSpan = document.getElementById("currentBet");
+const decreaseBet = document.getElementById("decreaseBet");
+const increaseBet = document.getElementById("increaseBet");
+const betPresetBtns = document.querySelectorAll('.bet-preset-btn');
+
+// элементы настроек
+const buttonSizeRange = document.getElementById("buttonSizeRange");
+const buttonSizeValue = document.getElementById("buttonSizeValue");
+const langRussian = document.getElementById("langRussian");
+const langEnglish = document.getElementById("langEnglish");
+
+// элементы текста
+const energyText = document.getElementById("energyText");
+const clicksText = document.getElementById("clicksText");
+const levelText = document.getElementById("levelText");
+const xpText = document.getElementById("xpText");
+const shopTitle = document.getElementById("shopTitle");
+const upgradesTitle = document.getElementById("upgradesTitle");
+const upgradeText = document.getElementById("upgradeText");
+const autoText = document.getElementById("autoText");
+const energyUpgradeText = document.getElementById("energyUpgradeText");
+const skinsTitle = document.getElementById("skinsTitle");
+const skinDefaultText = document.getElementById("skinDefaultText");
+const freeText = document.getElementById("freeText");
+const freeText2 = document.getElementById("freeText2");
+const freeText3 = document.getElementById("freeText3");
+const bordersTitle = document.getElementById("bordersTitle");
+const goldBorderText = document.getElementById("goldBorderText");
+const backgroundsTitle = document.getElementById("backgroundsTitle");
+const defaultBgText = document.getElementById("defaultBgText");
+const settingsTitle = document.getElementById("settingsTitle");
+const languageTitle = document.getElementById("languageTitle");
+const numberColorTitle = document.getElementById("numberColorTitle");
+const goldColorText = document.getElementById("goldColorText");
+const buttonSizeTitle = document.getElementById("buttonSizeTitle");
+const buttonSizeLabel = document.getElementById("buttonSizeLabel");
+const dailyTitle = document.getElementById("dailyTitle");
+const nextUpdateText = document.getElementById("nextUpdateText");
+const slotsTitle = document.getElementById("slotsTitle");
+const yourBetTitle = document.getElementById("yourBetTitle");
+const currentBetText = document.getElementById("currentBetText");
+const spinText = document.getElementById("spinText");
+const dailyTimer = document.getElementById("dailyTimer");
+
+// Константы для заданий
+const DAILY_TASKS_POOL = {
+    ru: [
+        { id: 1, name: "Мастер клика", description: "Сделай 100 кликов", target: 100, reward: 50, type: "clicks" },
+        { id: 2, name: "Заработок", description: "Заработай 1000 монет", target: 1000, reward: 100, type: "money" },
+        { id: 3, name: "Энергичный", description: "Потрать 500 энергии", target: 500, reward: 75, type: "energy" },
+        { id: 4, name: "Улучшайзер", description: "Купи 3 улучшения", target: 3, reward: 150, type: "upgrades" },
+        { id: 5, name: "Коллекционер", description: "Купи 2 скина или обводки", target: 2, reward: 200, type: "skins" },
+        { id: 6, name: "Кликер", description: "Сделай 500 кликов", target: 500, reward: 200, type: "clicks" },
+        { id: 7, name: "Миллионер", description: "Заработай 5000 монет", target: 5000, reward: 300, type: "money" },
+        { id: 8, name: "Энерджайзер", description: "Восстанови 300 энергии", target: 300, reward: 100, type: "energy_regen" },
+        { id: 9, name: "Автоматизация", description: "Накопи 10 авто-дохода", target: 10, reward: 250, type: "auto" },
+        { id: 10, name: "Левиафан", description: "Достигни 5 уровня", target: 5, reward: 400, type: "level" }
+    ],
+    en: [
+        { id: 1, name: "Click Master", description: "Make 100 clicks", target: 100, reward: 50, type: "clicks" },
+        { id: 2, name: "Earning", description: "Earn 1000 coins", target: 1000, reward: 100, type: "money" },
+        { id: 3, name: "Energetic", description: "Spend 500 energy", target: 500, reward: 75, type: "energy" },
+        { id: 4, name: "Upgrader", description: "Buy 3 upgrades", target: 3, reward: 150, type: "upgrades" },
+        { id: 5, name: "Collector", description: "Buy 2 skins or borders", target: 2, reward: 200, type: "skins" },
+        { id: 6, name: "Clicker", description: "Make 500 clicks", target: 500, reward: 200, type: "clicks" },
+        { id: 7, name: "Millionaire", description: "Earn 5000 coins", target: 5000, reward: 300, type: "money" },
+        { id: 8, name: "Energizer", description: "Regenerate 300 energy", target: 300, reward: 100, type: "energy_regen" },
+        { id: 9, name: "Automation", description: "Get 10 auto income", target: 10, reward: 250, type: "auto" },
+        { id: 10, name: "Leviathan", description: "Reach level 5", target: 5, reward: 400, type: "level" }
+    ]
+};
+
+// Функция для создания падающих эмоджи
+function createRainEmoji(emoji, count = 30) {
+    const container = document.getElementById('rainContainer');
+    container.innerHTML = '';
+    
+    for (let i = 0; i < count; i++) {
+        const emojiEl = document.createElement('div');
+        emojiEl.className = 'emoji-rain';
+        emojiEl.textContent = emoji;
+        emojiEl.style.left = Math.random() * 100 + '%';
+        emojiEl.style.animationDuration = (Math.random() * 5 + 5) + 's';
+        emojiEl.style.animationDelay = Math.random() * 5 + 's';
+        emojiEl.style.fontSize = (Math.random() * 20 + 20) + 'px';
+        container.appendChild(emojiEl);
+    }
+}
+
+// Обновление фона с эмоджи
+function updateRainEmoji(bg) {
+    switch(bg) {
+        case 'cats':
+            createRainEmoji('🐱', 40);
+            break;
+        case 'dogs':
+            createRainEmoji('🐶', 40);
+            break;
+        case 'dolphins':
+            createRainEmoji('🐬', 40);
+            break;
+        case 'hamster':
+            createRainEmoji('🐹', 40);
+            break;
+        default:
+            document.getElementById('rainContainer').innerHTML = '';
+    }
+}
+
+// Функция для создания вылетающей цифры из места нажатия
+function createFloatingNumber(x, y, value) {
+    const number = document.createElement('div');
+    number.className = `floating-number color-${currentNumberColor}`;
+    number.textContent = `+${value}`;
+    number.style.left = x + 'px';
+    number.style.top = y + 'px';
+    
+    document.body.appendChild(number);
+    
+    setTimeout(() => {
+        number.remove();
+    }, 1000);
+}
+
+// Функция для обновления ставки
+function updateBet(value) {
+    let newBet = value;
+    if (newBet < MIN_BET) newBet = MIN_BET;
+    if (newBet > MAX_BET) newBet = MAX_BET;
+    if (newBet > money) newBet = money;
+    
+    betAmount.value = newBet;
+    currentBetSpan.textContent = newBet;
+}
+
+// Применение размера кнопки
+function applyButtonSize() {
+    clickBtn.style.width = buttonSize + 'px';
+    clickBtn.style.height = buttonSize + 'px';
+    clickBtn.style.fontSize = Math.floor(buttonSize * 0.4) + 'px';
+    
+    if (buttonSizeRange) {
+        buttonSizeRange.value = buttonSize;
+    }
+    if (buttonSizeValue) {
+        buttonSizeValue.textContent = buttonSize + 'px';
+    }
+    
+    localStorage.setItem("buttonSize", buttonSize);
+}
+
+// Применение языка
+function applyLanguage(lang) {
+    currentLanguage = lang;
+    localStorage.setItem("language", lang);
+    
+    // Обновляем тексты
+    shopBtn.textContent = texts[lang].shop;
+    dailyBtn.textContent = texts[lang].daily;
+    slotsBtn.textContent = texts[lang].slots;
+    
+    energyText.innerHTML = `${texts[lang].energy} <span id="energy">${energy}</span>/<span id="maxEnergy">${maxEnergy}</span>`;
+    clicksText.innerHTML = `${texts[lang].clicks} <span id="clicks">${clicks}</span>`;
+    levelText.innerHTML = `${texts[lang].level} <span id="level">${level}</span>`;
+    xpText.innerHTML = `${texts[lang].xp} <span id="xp">${xp}</span>/<span id="xpNeed">${getXpNeed()}</span>`;
+    
+    shopTitle.textContent = texts[lang].shopTitle;
+    upgradesTitle.textContent = texts[lang].upgradesTitle;
+    upgradeText.textContent = texts[lang].upgradeText;
+    autoText.textContent = texts[lang].autoText;
+    energyUpgradeText.textContent = texts[lang].energyUpgradeText;
+    skinsTitle.textContent = texts[lang].skinsTitle;
+    skinDefaultText.textContent = texts[lang].skinDefault;
+    freeText.textContent = texts[lang].free;
+    freeText2.textContent = texts[lang].free;
+    freeText3.textContent = texts[lang].free;
+    bordersTitle.textContent = texts[lang].bordersTitle;
+    goldBorderText.textContent = texts[lang].goldBorder;
+    backgroundsTitle.textContent = texts[lang].backgroundsTitle;
+    defaultBgText.textContent = texts[lang].defaultBg;
+    
+    settingsTitle.textContent = texts[lang].settingsTitle;
+    languageTitle.textContent = texts[lang].languageTitle;
+    numberColorTitle.textContent = texts[lang].numberColorTitle;
+    goldColorText.textContent = texts[lang].goldColor;
+    buttonSizeTitle.textContent = texts[lang].buttonSizeTitle;
+    buttonSizeLabel.textContent = texts[lang].buttonSizeLabel;
+    
+    dailyTitle.textContent = texts[lang].dailyTitle;
+    if (dailyTimer) {
+        const timerText = dailyTimer.innerHTML.replace(/^[^:]+:/, texts[lang].nextUpdate);
+        dailyTimer.innerHTML = timerText;
+    }
+    
+    slotsTitle.textContent = texts[lang].slotsTitle;
+    yourBetTitle.textContent = texts[lang].yourBet;
+    currentBetText.textContent = texts[lang].currentBet;
+    spinText.textContent = texts[lang].spin;
+    
+    // Обновляем выделение языка
+    if (lang === 'ru') {
+        langRussian.classList.add('selected');
+        langEnglish.classList.remove('selected');
+    } else {
+        langEnglish.classList.add('selected');
+        langRussian.classList.remove('selected');
+    }
+    
+    // Обновляем задания
+    updateDailyTasks();
+}
+
+// Обработчики для ставок
+decreaseBet.onclick = function() {
+    let current = Number(betAmount.value);
+    updateBet(current - 1000);
+};
+
+increaseBet.onclick = function() {
+    let current = Number(betAmount.value);
+    updateBet(current + 1000);
+};
+
+betAmount.onchange = function() {
+    updateBet(Number(this.value));
+};
+
+betPresetBtns.forEach(btn => {
+    btn.onclick = function() {
+        const bet = Number(this.dataset.bet);
+        updateBet(bet);
+    };
+});
+
+// Обновление заданий
+function updateDailyTasks() {
+    const now = Date.now();
+    const oneDay = 24 * 60 * 60 * 1000;
+    
+    if (now - lastDailyUpdate > oneDay || dailyTasks.length === 0) {
+        const shuffled = [...DAILY_TASKS_POOL[currentLanguage]].sort(() => 0.5 - Math.random());
+        dailyTasks = shuffled.slice(0, 2).map(task => ({
+            ...task,
+            progress: 0,
+            completed: false,
+            claimed: false
+        }));
+        
+        lastDailyUpdate = now;
+        localStorage.setItem("lastDailyUpdate", lastDailyUpdate);
+        localStorage.setItem("dailyTasks", JSON.stringify(dailyTasks));
+    }
+    
+    updateTasksDisplay();
+}
+
+// Обновление отображения заданий
+function updateTasksDisplay() {
+    const tasksContainer = document.getElementById("dailyTasks");
+    if (!tasksContainer) return;
+    
+    tasksContainer.innerHTML = '';
+    
+    dailyTasks.forEach((task, index) => {
+        const progress = calculateTaskProgress(task);
+        const progressPercent = Math.min(100, (progress / task.target) * 100);
+        
+        const taskEl = document.createElement('div');
+        taskEl.className = `daily-item ${task.completed ? 'completed' : ''}`;
+        
+        taskEl.innerHTML = `
+            <div class="daily-title">${task.name}</div>
+            <div class="daily-desc">${task.description}</div>
+            <div class="daily-progress">
+                <div class="daily-progress-fill" style="width: ${progressPercent}%"></div>
+            </div>
+            <div class="daily-reward">${texts[currentLanguage].claim}: ${task.reward} 💰</div>
+            ${task.completed && !task.claimed ? 
+                '<button class="claim-btn" onclick="claimTask(' + index + ')">' + texts[currentLanguage].claim + '</button>' : 
+                task.claimed ? '<div style="color: #4caf50">' + texts[currentLanguage].claimed + '</div>' : ''}
+        `;
+        
+        tasksContainer.appendChild(taskEl);
+    });
+}
+
+// Расчет прогресса задания
+function calculateTaskProgress(task) {
+    switch(task.type) {
+        case "clicks":
+            return clicks;
+        case "money":
+            return money;
+        case "energy":
+            return maxEnergy - energy;
+        case "upgrades":
+            return clickPower + auto + (maxEnergy - 100) / 10;
+        case "skins":
+            return ownedSkins.length + ownedBorders.length - 2;
+        case "energy_regen":
+            return maxEnergy - 100;
+        case "auto":
+            return auto;
+        case "level":
+            return level;
+        default:
+            return 0;
+    }
+}
+
+// Проверка выполнения заданий
+function checkTasks() {
+    dailyTasks.forEach(task => {
+        if (!task.completed) {
+            const progress = calculateTaskProgress(task);
+            if (progress >= task.target) {
+                task.completed = true;
+            }
+        }
+    });
+    
+    localStorage.setItem("dailyTasks", JSON.stringify(dailyTasks));
+    updateTasksDisplay();
+}
+
+// Получение награды за задание
+window.claimTask = function(index) {
+    const task = dailyTasks[index];
+    if (task.completed && !task.claimed) {
+        task.claimed = true;
+        money += task.reward;
+        
+        const rect = clickBtn.getBoundingClientRect();
+        createFloatingNumber(rect.left + rect.width/2, rect.top, task.reward);
+        
+        localStorage.setItem("dailyTasks", JSON.stringify(dailyTasks));
+        update();
+        updateTasksDisplay();
+    }
+};
+
+// Обновление таймера заданий
+function updateDailyTimer() {
+    const timerEl = document.getElementById("dailyTimer");
+    if (!timerEl) return;
+    
+    const now = Date.now();
+    const oneDay = 24 * 60 * 60 * 1000;
+    const nextUpdate = new Date(lastDailyUpdate + oneDay);
+    const timeLeft = nextUpdate - now;
+    
+    if (timeLeft <= 0) {
+        timerEl.innerHTML = `${texts[currentLanguage].nextUpdate} 00:00:00`;
+        updateDailyTasks();
+    } else {
+        const hours = Math.floor(timeLeft / (60 * 60 * 1000));
+        const minutes = Math.floor((timeLeft % (60 * 60 * 1000)) / (60 * 1000));
+        const seconds = Math.floor((timeLeft % (60 * 1000)) / 1000);
+        
+        timerEl.innerHTML = `${texts[currentLanguage].nextUpdate} ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+}
+
+// применение фона
+function applyBg(bg) {
+    document.body.classList.remove('bg-default', 'bg-cats', 'bg-dogs', 'bg-dolphins', 'bg-hamster');
+    document.body.classList.add(`bg-${bg}`);
+    currentBg = bg;
+    localStorage.setItem("currentBg", bg);
+    updateBgSelection();
+    updateOwnedStatus();
+    updateRainEmoji(bg);
+}
+
+// применение обводки
+function applyBorder(border) {
+    document.body.classList.remove('border-default', 'border-cat', 'border-dog', 'border-dolphin', 'border-hamster');
+    document.body.classList.add(`border-${border}`);
+    currentBorder = border;
+    localStorage.setItem("currentBorder", border);
+    updateBorderSelection();
+    updateOwnedStatus();
+}
+
+// применение скина
+function applySkin(skin) {
+    const emojiMap = {
+        'circle': '⚪',
+        'heart': '❤️',
+        'cat': '🐱',
+        'moai': '🗿',
+        'dog': '🐶',
+        'dolphin': '🐬',
+        'hamster': '🐹',
+        'ghost': '👻',
+        'bear': '🐻',
+        'seal': '🦭',
+        'earth': '🌏'
+    };
+    
+    clickBtn.textContent = emojiMap[skin];
+    
+    currentSkin = skin;
+    localStorage.setItem("currentSkin", skin);
+    updateSkinSelection();
+    updateOwnedStatus();
+}
+
+// применение цвета цифр
+function applyNumberColor(color) {
+    currentNumberColor = color;
+    localStorage.setItem("currentNumberColor", color);
+    updateColorSelection();
+}
+
+// обновление выделения фонов
+function updateBgSelection() {
+    document.querySelectorAll('.bg-item').forEach(item => {
+        const bg = item.dataset.bg;
+        if (bg === currentBg) {
+            item.classList.add('selected');
+        } else {
+            item.classList.remove('selected');
+        }
+    });
+}
+
+// обновление выделения скинов
+function updateSkinSelection() {
+    document.querySelectorAll('.skin-item').forEach(item => {
+        const skin = item.dataset.skin;
+        if (skin === currentSkin) {
+            item.classList.add('selected');
+        } else {
+            item.classList.remove('selected');
+        }
+    });
+}
+
+// обновление выделения обводок
+function updateBorderSelection() {
+    document.querySelectorAll('.border-item').forEach(item => {
+        const border = item.dataset.border;
+        if (border === currentBorder) {
+            item.classList.add('selected');
+        } else {
+            item.classList.remove('selected');
+        }
+    });
+}
+
+// обновление выделения цветов
+function updateColorSelection() {
+    document.querySelectorAll('.color-item').forEach(item => {
+        const color = item.dataset.color;
+        if (color === currentNumberColor) {
+            item.classList.add('selected');
+        } else {
+            item.classList.remove('selected');
+        }
+    });
+}
+
+// обновление статуса owned
+function updateOwnedStatus() {
+    document.querySelectorAll('.skin-item').forEach(item => {
+        const skin = item.dataset.skin;
+        if (ownedSkins.includes(skin)) {
+            item.classList.add('owned');
+        } else {
+            item.classList.remove('owned');
+        }
+    });
+    
+    document.querySelectorAll('.border-item').forEach(item => {
+        const border = item.dataset.border;
+        if (ownedBorders.includes(border)) {
+            item.classList.add('owned');
+        } else {
+            item.classList.remove('owned');
+        }
+    });
+    
+    document.querySelectorAll('.bg-item').forEach(item => {
+        const bg = item.dataset.bg;
+        if (ownedBgs.includes(bg)) {
+            item.classList.add('owned');
+        } else {
+            item.classList.remove('owned');
+        }
+    });
+}
+
+// покупка фона
+function buyBg(bg) {
+    if (ownedBgs.includes(bg)) {
+        applyBg(bg);
+        return;
+    }
+    
+    if (money >= 10000) {
+        money -= 10000;
+        ownedBgs.push(bg);
+        localStorage.setItem("ownedBgs", JSON.stringify(ownedBgs));
+        applyBg(bg);
+        update();
+        updateOwnedStatus();
+        checkTasks();
+    }
+}
+
+// покупка скина
+function buySkin(skin) {
+    if (ownedSkins.includes(skin)) {
+        applySkin(skin);
+        return;
+    }
+    
+    if (clicks >= 100) {
+        clicks -= 100;
+        ownedSkins.push(skin);
+        localStorage.setItem("ownedSkins", JSON.stringify(ownedSkins));
+        applySkin(skin);
+        update();
+        updateOwnedStatus();
+        checkTasks();
+    }
+}
+
+// покупка обводки
+function buyBorder(border) {
+    if (ownedBorders.includes(border)) {
+        applyBorder(border);
+        return;
+    }
+    
+    if (clicks >= 100) {
+        clicks -= 100;
+        ownedBorders.push(border);
+        localStorage.setItem("ownedBorders", JSON.stringify(ownedBorders));
+        applyBorder(border);
+        update();
+        updateOwnedStatus();
+        checkTasks();
+    }
+}
+
+// функция для слотов
+function spinSlots() {
+    const currentBet = Number(betAmount.value);
+    
+    if (money < currentBet) {
+        slotsResult.innerHTML = `
+            <div>${texts[currentLanguage].notEnoughMoney}</div>
+            <div class="slots-meme">${LOSE_MEMES[currentLanguage][1]}</div>
+        `;
+        slotsResult.className = "slots-result slots-lose";
+        return;
+    }
+    
+    spinBtn.disabled = true;
+    money -= currentBet;
+    update();
+    
+    // Анимация
+    reel1.classList.add('spinning');
+    reel2.classList.add('spinning');
+    reel3.classList.add('spinning');
+    
+    slotsResult.innerHTML = '<div>' + texts[currentLanguage].spinning + '</div>';
+    slotsResult.className = "slots-result";
+    
+    // Генерируем результаты
+    setTimeout(() => {
+        const symbols = [
+            SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)],
+            SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)],
+            SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]
+        ];
+        
+        reel1.textContent = symbols[0];
+        reel2.textContent = symbols[1];
+        reel3.textContent = symbols[2];
+        
+        reel1.classList.remove('spinning');
+        reel2.classList.remove('spinning');
+        reel3.classList.remove('spinning');
+        
+        // Проверка выигрыша
+        if (symbols[0] === symbols[1] && symbols[1] === symbols[2]) {
+            const winAmount = currentBet * WIN_MULTIPLIER;
+            money += winAmount;
+            
+            const randomMeme = WIN_MEMES[currentLanguage][Math.floor(Math.random() * WIN_MEMES[currentLanguage].length)];
+            
+            slotsResult.innerHTML = `
+                <div>${texts[currentLanguage].win}${winAmount} 💰</div>
+                <div class="slots-meme">${randomMeme}</div>
+            `;
+            slotsResult.className = "slots-result slots-win";
+            
+            const rect = spinBtn.getBoundingClientRect();
+            createFloatingNumber(rect.left + rect.width/2, rect.top, winAmount);
+        } else {
+            const randomMeme = LOSE_MEMES[currentLanguage][Math.floor(Math.random() * LOSE_MEMES[currentLanguage].length)];
+            
+            slotsResult.innerHTML = `
+                <div>${texts[currentLanguage].lose}</div>
+                <div class="slots-meme">${randomMeme}</div>
+            `;
+            slotsResult.className = "slots-result slots-lose";
+        }
+        
+        update();
+        spinBtn.disabled = false;
+        
+        // Обновляем максимальную ставку если нужно
+        if (betAmount.value > money) {
+            updateBet(money);
+        }
+    }, 500);
+}
+
+// сохранение
+function save() {
+localStorage.setItem("money", money);
+localStorage.setItem("energy", energy);
+localStorage.setItem("maxEnergy", maxEnergy);
+localStorage.setItem("clickPower", clickPower);
+localStorage.setItem("auto", auto);
+localStorage.setItem("clicks", clicks);
+localStorage.setItem("level", level);
+localStorage.setItem("xp", xp);
+localStorage.setItem("upgradePrice", upgradePrice);
+localStorage.setItem("autoPrice", autoPrice);
+localStorage.setItem("energyPrice", energyPrice);
+localStorage.setItem("buttonSize", buttonSize);
+}
+
+// обновление
+function update() {
+moneyEl.textContent = money;
+energyEl.textContent = energy;
+maxEnergyEl.textContent = maxEnergy;
+clicksEl.textContent = clicks;
+
+levelEl.textContent = level;
+xpEl.textContent = xp;
+xpNeedEl.textContent = getXpNeed();
+
+shopUpgradePriceEl.textContent = upgradePrice;
+shopAutoPriceEl.textContent = autoPrice;
+shopEnergyPriceEl.textContent = energyPrice;
+
+save();
+checkTasks();
+}
+
+// проверка уровня
+function checkLevelUp() {
+while (xp >= getXpNeed()) {
+xp -= getXpNeed();
+level++;
+maxEnergy += 5;
+energy = maxEnergy;
+}
+}
+
+// клик - теперь цифры вылетают точно из места касания
+clickBtn.addEventListener("click", function(event) {
+if (energy <= 0) return;
+
+// Добавляем класс анимации
+clickBtn.classList.add('tap-animation');
+
+// Убираем класс после окончания анимации
+setTimeout(() => {
+    clickBtn.classList.remove('tap-animation');
+}, 200);
+
+// Получаем точные координаты касания
+const x = event.clientX;
+const y = event.clientY;
+
+money += clickPower;
+energy--;
+clicks++;
+xp += 1;
+
+// Создаем цифру прямо в месте касания
+createFloatingNumber(x, y, clickPower);
+
+checkLevelUp();
+update();
+});
+
+// Для touch-событий на мобильных устройствах
+clickBtn.addEventListener("touchstart", function(event) {
+event.preventDefault(); // Предотвращаем масштабирование
+}, { passive: false });
+
+clickBtn.addEventListener("touchend", function(event) {
+if (energy <= 0) return;
+
+// Добавляем класс анимации
+clickBtn.classList.add('tap-animation');
+
+// Убираем класс после окончания анимации
+setTimeout(() => {
+    clickBtn.classList.remove('tap-animation');
+}, 200);
+
+// Получаем координаты касания для мобильных устройств
+const touch = event.changedTouches[0];
+const x = touch.clientX;
+const y = touch.clientY;
+
+money += clickPower;
+energy--;
+clicks++;
+xp += 1;
+
+// Создаем цифру прямо в месте касания
+createFloatingNumber(x, y, clickPower);
+
+checkLevelUp();
+update();
+});
+
+// Отключаем контекстное меню
+document.addEventListener('contextmenu', function(e) {
+e.preventDefault();
+});
+
+// прокачка клика
+function upgradeClick() {
+if (money >= upgradePrice) {
+money -= upgradePrice;
+clickPower++;
+upgradePrice = Math.floor(upgradePrice * 2);
+update();
+checkTasks();
+}
+}
+
+// авто доход
+function upgradeAuto() {
+if (money >= autoPrice) {
+money -= autoPrice;
+auto++;
+autoPrice = Math.floor(autoPrice * 2);
+update();
+checkTasks();
+}
+}
+
+// энергия апгрейд
+function upgradeEnergy() {
+if (clicks >= energyPrice) {
+clicks -= energyPrice;
+maxEnergy += 10;
+energy = maxEnergy;
+energyPrice = Math.floor(energyPrice * 2);
+update();
+checkTasks();
+}
+}
+
+// обработчики для кнопок улучшений
+document.getElementById("shopUpgradeBtn").onclick = upgradeClick;
+document.getElementById("shopAutoBtn").onclick = upgradeAuto;
+document.getElementById("shopEnergyBtn").onclick = upgradeEnergy;
+
+// обработчики для магазина
+shopBtn.onclick = function() {
+shopModal.style.display = "block";
+updateSkinSelection();
+updateBorderSelection();
+updateBgSelection();
+updateOwnedStatus();
+};
+
+dailyBtn.onclick = function() {
+dailyModal.style.display = "block";
+updateTasksDisplay();
+updateDailyTimer();
+};
+
+slotsBtn.onclick = function() {
+slotsModal.style.display = "block";
+updateBet(Number(betAmount.value));
+};
+
+settingsBtn.onclick = function() {
+settingsModal.style.display = "block";
+updateColorSelection();
+applyButtonSize(); // Обновляем отображение размера
+};
+
+closeShopBtn.onclick = function() {
+shopModal.style.display = "none";
+};
+
+closeDailyBtn.onclick = function() {
+dailyModal.style.display = "none";
+};
+
+closeSlotsBtn.onclick = function() {
+slotsModal.style.display = "none";
+};
+
+closeSettingsBtn.onclick = function() {
+settingsModal.style.display = "none";
+};
+
+// закрытие по клику вне модального окна
+shopModal.onclick = function(e) {
+if (e.target === shopModal) {
+shopModal.style.display = "none";
+}
+};
+
+dailyModal.onclick = function(e) {
+if (e.target === dailyModal) {
+dailyModal.style.display = "none";
+}
+};
+
+slotsModal.onclick = function(e) {
+if (e.target === slotsModal) {
+slotsModal.style.display = "none";
+}
+};
+
+settingsModal.onclick = function(e) {
+if (e.target === settingsModal) {
+settingsModal.style.display = "none";
+}
+};
+
+// обработчики скинов
+document.getElementById("skinCircle").onclick = () => buySkin("circle");
+document.getElementById("skinHeart").onclick = () => buySkin("heart");
+document.getElementById("skinCat").onclick = () => buySkin("cat");
+document.getElementById("skinMoai").onclick = () => buySkin("moai");
+document.getElementById("skinDog").onclick = () => buySkin("dog");
+document.getElementById("skinDolphin").onclick = () => buySkin("dolphin");
+document.getElementById("skinHamster").onclick = () => buySkin("hamster");
+document.getElementById("skinGhost").onclick = () => buySkin("ghost");
+document.getElementById("skinBear").onclick = () => buySkin("bear");
+document.getElementById("skinSeal").onclick = () => buySkin("seal");
+document.getElementById("skinEarth").onclick = () => buySkin("earth");
+
+// обработчики обводок
+document.getElementById("borderDefault").onclick = () => buyBorder("default");
+document.getElementById("borderCat").onclick = () => buyBorder("cat");
+document.getElementById("borderDog").onclick = () => buyBorder("dog");
+document.getElementById("borderDolphin").onclick = () => buyBorder("dolphin");
+document.getElementById("borderHamster").onclick = () => buyBorder("hamster");
+
+// обработчики фонов
+document.getElementById("bgDefault").onclick = () => buyBg("default");
+document.getElementById("bgCats").onclick = () => buyBg("cats");
+document.getElementById("bgDogs").onclick = () => buyBg("dogs");
+document.getElementById("bgDolphins").onclick = () => buyBg("dolphins");
+document.getElementById("bgHamster").onclick = () => buyBg("hamster");
+
+// обработчики цветов
+document.getElementById("colorDefault").onclick = () => applyNumberColor("default");
+document.getElementById("colorCat").onclick = () => applyNumberColor("cat");
+document.getElementById("colorDog").onclick = () => applyNumberColor("dog");
+document.getElementById("colorDolphin").onclick = () => applyNumberColor("dolphin");
+document.getElementById("colorHamster").onclick = () => applyNumberColor("hamster");
+
+// обработчики языков
+langRussian.onclick = () => applyLanguage("ru");
+langEnglish.onclick = () => applyLanguage("en");
+
+// обработчик для ползунка размера
+buttonSizeRange.addEventListener('input', function() {
+    buttonSize = parseInt(this.value);
+    buttonSizeValue.textContent = buttonSize + 'px';
+    applyButtonSize();
+});
+
+// обработчик для слотов
+spinBtn.onclick = spinSlots;
+
+// авто доход + энергия
+setInterval(function() {
+money += auto;
+
+if (energy < maxEnergy) {
+energy++;
+}
+
+update();
+}, 1000);
+
+// таймер для обновления заданий
+setInterval(function() {
+if (dailyModal.style.display === "block") {
+updateDailyTimer();
+}
+}, 1000);
+
+// старт
+applyBg(currentBg);
+applyBorder(currentBorder);
+applySkin(currentSkin);
+applyNumberColor(currentNumberColor);
+applyButtonSize();
+applyLanguage(currentLanguage);
+updateDailyTasks();
+update();
+</script>
+
+</body>
+</html>
